@@ -1,0 +1,16 @@
+{
+  "name": "@rechord/hosted",
+  "private": true,
+  "version": "1.10.14",
+  "description": "ReChord on the web: the player and a small server that does the browser extension's work, so no extension is needed",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server/server.mjs"
+  },
+  "devDependencies": {
+    "@bitchord/shared": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "esbuild": "^0.28.2"
+  }
+}
