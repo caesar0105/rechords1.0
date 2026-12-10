@@ -1,0 +1,10 @@
+# Render Blueprint: one free web service built from this repository's Dockerfile.
+services:
+  - type: web
+    name: rechord
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /__rechord/health
+    autoDeploy: true
