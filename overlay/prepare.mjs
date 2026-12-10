@@ -37,6 +37,27 @@ if (existsSync(dispatch)) {
   console.log('web/extension/lib/dispatch.ts ← overlay');
 }
 
+// Playback on a server: YouTube refuses anonymous player requests from many
+// cloud servers (HTTP 403), but usually serves a signed-in user. ReChord asks
+// again signed in only for age-restricted tracks; here it does so after any
+// anonymous failure, when the user has signed in (Sign In on the site).
+const enginePath = join(web, 'app', 'src', 'playback', 'youtube', 'engine.ts');
+if (existsSync(enginePath)) {
+  const engine = readFileSync(enginePath, 'utf8');
+  const gate = "if (!(error instanceof UnplayableError && error.ageGated) || signed || !ytAuthSnapshot().signedIn) throw error;";
+  if (engine.includes(gate)) {
+    writeFileSync(
+      enginePath,
+      engine
+        .replace(gate, 'if (signed || !ytAuthSnapshot().signedIn) throw error;')
+        .replace("trackLog.i('age-restricted; asking again signed in', videoId);", "trackLog.i(`refused anonymously (${String(error).slice(0, 80)}); asking again signed in`, videoId);"),
+    );
+    console.log('web/app engine.ts: retries signed in after any anonymous failure');
+  } else {
+    console.log('web/app engine.ts: signed-in retry not patched (ReChord changed this code)');
+  }
+}
+
 // pnpm-workspace.yaml
 const workspacePath = join(web, 'pnpm-workspace.yaml');
 const lines = readFileSync(workspacePath, 'utf8').split('\n');
